@@ -70,7 +70,12 @@ const { POST } = await import("../app/api/stripe/webhook/route.ts");
 let n = 0;
 const nextId = () => `evt_test_${String(++n).padStart(8, "0")}`;
 const send = async (req: Request) => { const res = await POST(req); return { status: res.status, body: await res.json() as Record<string, unknown> }; };
-const fresh = () => { net.calls.length = 0; net.sessions.set(SESSION_ID, session()); setEnv(); };
+const fresh = () => {
+  net.calls.length = 0;
+  net.setMailOutcome(null);
+  net.sessions.set(SESSION_ID, session());
+  setEnv({ STRIPE_SECRET_KEY: "sk_live_fixture", THREADCAMP_API_KEY: "tc_sender_live_fixture" });
+};
 const emailBody = () => JSON.parse(net.mailSends()[0]?.body ?? "{}") as Record<string, unknown>;
 
 // Unconfigured / unsigned / malformed
@@ -110,6 +115,7 @@ check("exactly one email was sent", net.mailSends().length === 1);
 const mail = emailBody();
 const attachment = (mail.attachments as { filename: string; content_base64: string; content_type: string }[] | undefined)?.[0];
 check("email goes to the buyer", JSON.stringify(mail.to) === JSON.stringify(["buyer@example.test"]));
+check("receipt uses the configured ThreadCamp sender", mail.from === "reports@roofhelm.test");
 check("email carries the PDF", attachment?.filename === "roofhelm-snow-load-report.pdf" && attachment.content_type === "application/pdf" && Buffer.from(attachment.content_base64, "base64").subarray(0, 5).toString() === "%PDF-");
 check("email links to the download route", String(mail.text).includes("https://www.roofhelm.test/api/report?session_id=cs_test_a1B2c3D4e5F6g7H8"));
 check("email is idempotent per purchase (client id from the session)", mail.client_id === `roofhelm-report-${SESSION_ID}`);
@@ -195,13 +201,30 @@ check("...and reported loudly for a human", quiet.out.some((l) => l.includes("[s
 
 // Email not set up, or nowhere to send it
 fresh();
-setEnv({ OPENHELM_API_KEY: undefined, OPENHELM_MAIL_INBOX_ID: undefined });
-r = await send(signedRequest(event(nextId(), "checkout.session.completed")));
-check("mail not configured: 200, no send attempted, buyer relies on the return page", r.status === 200 && r.body.email === "not_configured" && net.mailSends().length === 0);
+setEnv({ STRIPE_SECRET_KEY: "sk_live_fixture", THREADCAMP_API_KEY: undefined, THREADCAMP_FROM_EMAIL: undefined });
+const mailUnavailableEvent = nextId();
+r = await send(signedRequest(event(mailUnavailableEvent, "checkout.session.completed")));
+check("missing receipt settings return 503 without trying to send", r.status === 503 && r.body.error === "receipt_unavailable" && net.mailSends().length === 0);
+fresh();
+r = await send(signedRequest(event(mailUnavailableEvent, "checkout.session.completed")));
+check("Stripe can retry after the receipt sender is restored", r.status === 200 && r.body.email === "sent" && net.mailSends().length === 1);
 fresh();
 net.sessions.set(SESSION_ID, session({ customer_details: null }));
 r = await send(signedRequest(event(nextId(), "checkout.session.completed")));
 check("no buyer address: 200, nothing to send to", r.status === 200 && r.body.email === "no_address" && net.mailSends().length === 0);
+
+fresh();
+setEnv();
+r = await send(signedRequest(event(nextId(), "checkout.session.completed")));
+check("sandbox receipt validates the attachment without reporting delivery", r.status === 200 && r.body.email === "validated" && net.mailSends().length === 1);
+fresh();
+net.setMailOutcome({ status: "pending_approval" });
+r = await send(signedRequest(event(nextId(), "checkout.session.completed")));
+check("held receipts retain their real mail status", r.status === 200 && r.body.email === "pending_approval");
+fresh();
+net.setMailOutcome({ status: "sent", suppressed: ["buyer@example.test"] });
+r = await send(signedRequest(event(nextId(), "checkout.session.completed")));
+check("suppressed receipts are never recorded as sent", r.status === 200 && r.body.email === "suppressed");
 
 // Other methods
 const webhookModule = await import("../app/api/stripe/webhook/route.ts");

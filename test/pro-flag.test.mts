@@ -33,11 +33,13 @@ check("both variables set: enabled", proEnabled({ STRIPE_SECRET_KEY: "sk_test_x"
 check("no secret key: off", !proEnabled({ STRIPE_PRICE_ID: "price_x" }));
 check("no price id: off", !proEnabled({ STRIPE_SECRET_KEY: "sk_test_x" }));
 check("nothing set: off", !proEnabled({}));
-const salesEnv = { STRIPE_SECRET_KEY: "key", STRIPE_PRICE_ID: "price_x", STRIPE_WEBHOOK_SECRET: "signature", OPENHELM_API_KEY: "mail", OPENHELM_MAIL_INBOX_ID: "inbox" };
+const salesEnv = { STRIPE_SECRET_KEY: "sk_test_fixture", STRIPE_PRICE_ID: "price_x", STRIPE_WEBHOOK_SECRET: "signature", THREADCAMP_API_KEY: "tc_sender_test_fixture", THREADCAMP_FROM_EMAIL: "reports@roofhelm.test" };
 check("sales require complete delivery configuration", proSalesEnabled(salesEnv));
 for (const key of Object.keys(salesEnv)) {
   check(`sales disabled without ${key}`, !proSalesEnabled({ ...salesEnv, [key]: " " }));
 }
+check("a live report cannot be enabled with a sandbox sender", !proSalesEnabled({ ...salesEnv, STRIPE_SECRET_KEY: "sk_live_fixture" }));
+check("an account-wide mail credential cannot enable checkout", !proSalesEnabled({ ...salesEnv, THREADCAMP_API_KEY: "sk_test_fixture" }));
 check("blank or whitespace values are off", !proEnabled({ STRIPE_SECRET_KEY: "", STRIPE_PRICE_ID: "price_x" }) && !proEnabled({ STRIPE_SECRET_KEY: "sk_test_x", STRIPE_PRICE_ID: "  " }));
 check("flag follows process.env as it changes", (() => {
   setEnv({ STRIPE_SECRET_KEY: undefined });
@@ -108,7 +110,7 @@ net.sessions.set(SESSION_ID, session());
 html = await render({ status: "success", session_id: SESSION_ID });
 check("paid return: confirmed, with the download link", html.includes("Payment confirmed") && html.includes(`href="/api/report?session_id=${SESSION_ID}"`));
 check("paid return: tells the buyer how long the link works", html.includes("This link works for 30 days"));
-setEnv({ OPENHELM_API_KEY: undefined, STRIPE_WEBHOOK_SECRET: undefined });
+setEnv({ THREADCAMP_API_KEY: undefined, STRIPE_WEBHOOK_SECRET: undefined });
 html = await render({ status: "success", session_id: SESSION_ID });
 check("paid return remains downloadable when new sales are paused", html.includes("Payment confirmed") && html.includes(`/api/report?session_id=${SESSION_ID}`));
 html = await render(numbers);

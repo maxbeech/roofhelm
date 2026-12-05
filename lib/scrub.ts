@@ -31,7 +31,7 @@ const TEXT_PATTERNS: RegExp[] = [
   // Authorization headers and bearer tokens.
   /\bBearer\s{1,5}[A-Za-z0-9._~+/=-]{8,2000}/gi,
   // Provider keys: Stripe, Helm7, Sentry, GitHub, Resend and friends.
-  /\b(?:sk|pk|rk|whsec|hlm_sk|hlm_pk|sntrys|sntryu|ghp|gho|ghs|github_pat|re)_[A-Za-z0-9_]{8,200}/g,
+  /\b(?:sk|pk|rk|whsec|hlm_sk|hlm_pk|sntrys|sntryu|ghp|gho|ghs|github_pat|re|tc_sender)_[A-Za-z0-9_]{8,200}/g,
   // Emails.
   /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,5}/g,
   // International numbers, then US-style, then UK-style.
@@ -210,7 +210,7 @@ const HARDEN_PCT_RE = /%(?:40|20|2[BbCcFf]|3[AaDd]|26|22|27)/g;
 const HARDEN_JWT_RE = /(^|[^A-Za-z0-9])eyJ[\w-]{5,}(?:\.[\w-]*){0,2}/g;
 const HARDEN_BEARER_RE = /\bBearer(?:\s|\+){1,4}[\w\-.~+/=%]{8,}/gi;
 const HARDEN_KEY_RE =
-  /(^|[^A-Za-z0-9])(?:sk|pk|rk|whsec|hlm_sk|hlm_pk|sntrys|sntryu|sbp|sb_secret|sb_publishable|ghp|gho|ghs|ghu|ghr|github_pat|xox[abprs]|AIza)[_-][\w=+/-]{8,}/g;
+  /(^|[^A-Za-z0-9])(?:sk|pk|rk|whsec|hlm_sk|hlm_pk|sntrys|sntryu|sbp|sb_secret|sb_publishable|ghp|gho|ghs|ghu|ghr|github_pat|xox[abprs]|AIza|tc_sender)[_-][\w=+/-]{8,}/g;
 const HARDEN_AUTH_RE =
   /(\bauthorization["']?\s{0,3}(?:[:=]|%3[AaDd])\s{0,3}\\?["']?)(?!(?:(?:Bearer|Basic|Token|Digest|Negotiate)(?:\s|\+|%20){1,4})?\[[A-Za-z-]{2,12}\](?![\w=+/%~.-]))(?:(?:Bearer|Basic|Token|Digest|Negotiate)(?:\s|\+|%20){1,4})?[^\s,;&}"'\\]+/gi;
 const HARDEN_KV_KEY =

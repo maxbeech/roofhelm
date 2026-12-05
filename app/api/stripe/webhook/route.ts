@@ -83,7 +83,12 @@ export async function POST(req: Request) {
 
     const pdf = await renderPurchasePdf(found.purchase);
     const email = await emailReport(found.purchase, pdf); // throws if the send fails
-    if (email !== "sent") {
+    if (email === "not_configured") {
+      eventClaims.release(eventId);
+      captureServerMessage("Report receipt delivery is unavailable. Stripe will retry.", { scope: "stripe-webhook", email });
+      return reply({ received: false, error: "receipt_unavailable" }, 503);
+    }
+    if (email !== "sent" && email !== "validated") {
       captureServerMessage("Report paid but not emailed; buyer relies on the return page", { scope: "stripe-webhook", email });
     }
     eventClaims.done(eventId);

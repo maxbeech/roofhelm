@@ -91,7 +91,7 @@ Environment variables (all optional; each feature degrades to an honest state):
 | `LEAD_WEBHOOK_URL` | Alternative/additional CPL sink: POSTs each lead as JSON to a webhook |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | Required for report sales and downloads. Read on every request, so adding them needs a restart but not a rebuild. `STRIPE_PRICE_ID` must be the one-time price for the report |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook endpoint. Required for new report sales. |
-| `OPENHELM_API_KEY` + `OPENHELM_MAIL_INBOX_ID` | Lets the webhook email the PDF to the buyer (OpenHelm Mail, `lib/openhelm-mail.ts`). Without them nothing is emailed |
+| `THREADCAMP_API_KEY` + `THREADCAMP_FROM_EMAIL` | ThreadCamp send-only key and inbox address for the report receipt. The key must match Stripe's mode. A test key validates the PDF attachment without delivering mail. |
 | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN` | Error, log and user-feedback reporting to the `roofhelm_web` project in the `maxed-labs` Sentry org. Set before the build, since the browser value is inlined. `SENTRY_AUTH_TOKEN` (optional) uploads source maps |
 | `NEXT_PUBLIC_SITE_URL` | Overrides the Stripe success/cancel base URL (defaults to `SITE.url` in `lib/site.ts`; set to `https://www.roofhelm.com` on Helm7) |
 

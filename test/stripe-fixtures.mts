@@ -1,7 +1,5 @@
-// Shared fixtures for the Stripe tests: a fake Checkout Session, a fake Stripe
-// and OpenHelm Mail behind globalThis.fetch, and environment helpers. All
-// values are obviously fake and nothing here makes a network call. Not a test
-// itself, so it is not in the npm test chain.
+// Stripe and ThreadCamp responses for the route tests, plus helpers for
+// switching test configuration. These fixtures make no network calls.
 import { createHmac } from "node:crypto";
 import { inflateSync } from "node:zlib";
 import type { SnowInputs } from "../lib/snow.ts";
@@ -41,7 +39,7 @@ export function session(over: Record<string, unknown> = {}): Record<string, unkn
 
 const ENV_KEYS = [
   "STRIPE_SECRET_KEY", "STRIPE_PRICE_ID", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_SITE_URL",
-  "OPENHELM_API_KEY", "OPENHELM_MAIL_INBOX_ID", "OPENHELM_API_URL", "OPENHELM_PRODUCT_ID", "SENTRY_DSN", "NEXT_PUBLIC_SENTRY_DSN",
+  "THREADCAMP_API_KEY", "THREADCAMP_FROM_EMAIL", "THREADCAMP_API_URL", "SENTRY_DSN", "NEXT_PUBLIC_SENTRY_DSN",
 ];
 const saved: Record<string, string | undefined> = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 
@@ -52,10 +50,9 @@ export function setEnv(over: Record<string, string | undefined> = {}) {
     STRIPE_PRICE_ID: PRICE,
     STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     NEXT_PUBLIC_SITE_URL: "https://www.roofhelm.test",
-    OPENHELM_API_KEY: "ohk_fixture",
-    OPENHELM_MAIL_INBOX_ID: "inbox_fixture",
-    OPENHELM_API_URL: "https://mail.fixture.test/v1",
-    OPENHELM_PRODUCT_ID: undefined,
+    THREADCAMP_API_KEY: "tc_sender_test_fixture",
+    THREADCAMP_FROM_EMAIL: "reports@roofhelm.test",
+    THREADCAMP_API_URL: "https://mail.fixture.test/v1",
     SENTRY_DSN: undefined,
     NEXT_PUBLIC_SENTRY_DSN: undefined,
     ...over,
@@ -83,18 +80,20 @@ export interface FakeNet {
   /** Make the next N Stripe lookups answer with this status instead. */
   failStripe: (status: number, times?: number) => void;
   failMail: (status: number, times?: number) => void;
+  setMailOutcome: (outcome: { status: string; suppressed?: string[] } | null) => void;
   /** Make the next Stripe lookup throw a network error. */
   dropStripe: (times?: number) => void;
   restore: () => void;
 }
 
-/** Replace globalThis.fetch with a fake Stripe + OpenHelm Mail. */
+/** Replace globalThis.fetch for Stripe and ThreadCamp route tests. */
 export function fakeNet(): FakeNet {
   const real = globalThis.fetch;
   const calls: Call[] = [];
   const sessions = new Map<string, Record<string, unknown>>();
   let stripeFail: { status: number; left: number } | null = null;
   let mailFail: { status: number; left: number } | null = null;
+  let mailOutcome: { status: string; suppressed?: string[] } | null = null;
   let drop = 0;
   const mailByClientId = new Map<string, string>();
 
@@ -116,13 +115,14 @@ export function fakeNet(): FakeNet {
     if (url === "https://api.stripe.com/v1/checkout/sessions") {
       return json(200, { id: "cs_test_created00001", url: "https://checkout.stripe.test/c/pay/cs_test_created00001" });
     }
-    if (url.startsWith("https://mail.fixture.test/v1/inboxes/") && url.endsWith("/messages")) {
+    if (url === "https://mail.fixture.test/v1/emails") {
       if (mailFail && mailFail.left > 0) { mailFail.left--; return json(mailFail.status, { error: "mail platform down" }); }
       // Behave like the platform: the same client_id returns the original message.
       const clientId = (JSON.parse(body) as { client_id?: string }).client_id ?? "";
       const id = mailByClientId.get(clientId) ?? `msg_${mailByClientId.size + 1}`;
       if (clientId) mailByClientId.set(clientId, id);
-      return json(200, { message_id: id, status: "sent", thread_id: null });
+      const status = mailOutcome?.status ?? (headers.authorization?.startsWith("Bearer tc_sender_test_") ? "test" : "sent");
+      return json(200, { id, status, thread_id: null, suppressed: mailOutcome?.suppressed });
     }
     return json(500, { error: `unexpected fetch to ${url}` });
   }) as typeof fetch;
@@ -134,6 +134,7 @@ export function fakeNet(): FakeNet {
     sessions,
     failStripe: (status, times = 1) => { stripeFail = { status, left: times }; },
     failMail: (status, times = 1) => { mailFail = { status, left: times }; },
+    setMailOutcome: (outcome: { status: string; suppressed?: string[] } | null) => { mailOutcome = outcome; },
     dropStripe: (times = 1) => { drop = times; },
     restore: () => { globalThis.fetch = real; },
   };

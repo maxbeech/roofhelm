@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 · Report receipts
+
+New report sales require a ThreadCamp sender credential that matches Stripe's mode. The webhook records whether the receipt was sent, held for approval, suppressed or validated in a sandbox. Stripe can retry when delivery configuration is temporarily missing. This release also updates Next.js and Sentry to their patched runtime versions.
+
 ## 2026-11-17: Connecticut town values and code status
 
 - **Town table.** Appendix P of the 2022 Connecticut State Building Code sets a ground snow load for each of 169 towns. `lib/town-snow-data/connecticut.ts` holds all 169 rows, read on 2026-11-17. The counts match the appendix (107 towns at 30 psf, 44 at 35 psf, 18 at 40 psf). The state page groups the towns by psf and names the document, the table and the read date. The generator and parser ran against the PDF text; the rows were not typed by hand.

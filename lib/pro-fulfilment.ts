@@ -4,12 +4,12 @@
 // drift apart. The return URL alone never grants anything: the session is
 // fetched from Stripe and must be a paid, one-time payment for our price.
 import { SESSION_ID_RE, verifyPaidSession, withinDownloadWindow, type RejectReason } from "./checkout-session";
-import { DOWNLOAD_WINDOW_DAYS, FIELD_PROJECT, FIELD_SITE, REPORT_KIND, proEnabled, proPriceId, siteBase } from "./pro-config";
+import { DOWNLOAD_WINDOW_DAYS, FIELD_PROJECT, FIELD_SITE, REPORT_KIND, proEnabled, proPriceId, reportReceiptMode, siteBase } from "./pro-config";
 import { buildReport, cleanField } from "./pro-report";
 import { renderReportPdf } from "./pro-report-pdf";
 import { parseStrictInputs } from "./snow-url";
 import { retrieveCheckoutSession } from "./stripe-api";
-import { emailEnabled, sendEmail } from "./openhelm-mail";
+import { sendEmail } from "./threadcamp-mail";
 import { captureServerError, captureServerMessage } from "./observability";
 import type { SnowInputs } from "./snow";
 
@@ -98,7 +98,7 @@ export function downloadUrl(sessionId: string): string {
   return `${siteBase()}/api/report?session_id=${encodeURIComponent(sessionId)}`;
 }
 
-export type EmailOutcome = "sent" | "not_configured" | "no_address";
+export type EmailOutcome = "sent" | "validated" | "pending_approval" | "suppressed" | "not_configured" | "no_address";
 
 /**
  * Email the PDF to the buyer. The client id is derived from the Checkout
@@ -108,7 +108,8 @@ export type EmailOutcome = "sent" | "not_configured" | "no_address";
  */
 export async function emailReport(purchase: Purchase, pdf: Uint8Array): Promise<EmailOutcome> {
   if (!purchase.email) return "no_address";
-  if (!emailEnabled()) return "not_configured";
+  const receiptMode = reportReceiptMode();
+  if (!receiptMode) return "not_configured";
   const result = await sendEmail({
     to: purchase.email,
     subject: "Your RoofHelm snow load report",
@@ -120,7 +121,14 @@ export async function emailReport(purchase: Purchase, pdf: Uint8Array): Promise<
     attachments: [{ filename: REPORT_FILENAME, content: Buffer.from(pdf).toString("base64"), contentType: "application/pdf" }],
     clientId: `roofhelm-report-${purchase.sessionId}`,
   });
-  if (result.sent) return "sent";
-  if (result.reason === "not_configured") return "not_configured";
-  throw new Error("report email was not sent");
+  if (!result.sent) {
+    if (result.reason === "not_configured") return "not_configured";
+    throw new Error("ThreadCamp did not accept the report email");
+  }
+  if (receiptMode === "test" && result.status === "test") return "validated";
+  if (receiptMode === "live") {
+    if (result.suppressed.length) return "suppressed";
+    if (result.status === "sent" || result.status === "pending_approval") return result.status;
+  }
+  throw new Error("ThreadCamp returned an unexpected report email status");
 }

@@ -16,8 +16,15 @@ export function proEnabled(env: Env = process.env): boolean {
 
 /** New sales require both the return-page download and the webhook email fallback. */
 export function proSalesEnabled(env: Env = process.env): boolean {
-  return Boolean(proEnabled(env) && env.STRIPE_WEBHOOK_SECRET?.trim() &&
-    env.OPENHELM_API_KEY?.trim() && env.OPENHELM_MAIL_INBOX_ID?.trim());
+  return Boolean(proEnabled(env) && env.STRIPE_WEBHOOK_SECRET?.trim() && reportReceiptMode(env));
+}
+
+/** Match Stripe's environment to a credential scoped to the report sender. */
+export function reportReceiptMode(env: Env = process.env): "live" | "test" | null {
+  const stripeMode = /^(?:sk|rk|rkcs)_(live|test)_/.exec(env.STRIPE_SECRET_KEY?.trim() ?? "")?.[1];
+  const mailMode = /^tc_sender_(live|test)_/.exec(env.THREADCAMP_API_KEY?.trim() ?? "")?.[1];
+  if ((stripeMode !== "live" && stripeMode !== "test") || stripeMode !== mailMode || !env.THREADCAMP_FROM_EMAIL?.trim()) return null;
+  return stripeMode;
 }
 
 /** The price this product sells. Empty string when unset, which never matches a real price id. */
