@@ -12,6 +12,10 @@ import { ROOF_TYPES } from "@/lib/roof-types";
 import { TOOL_GROUPS, TOOLS } from "@/lib/tools";
 import { STATE_SNOW } from "@/lib/ground-snow";
 import { POSTS } from "@/lib/posts";
+
+// Homeowner-intent guides surfaced from the homepage so the strongest page links to them.
+const FEATURED_SLUGS = ["how-much-snow-can-my-roof-hold", "safe-snow-load-for-my-roof", "estimate-roof-snow-weight-after-storm"];
+const FEATURED_POSTS = FEATURED_SLUGS.map((s) => POSTS.find((p) => p.slug === s)).filter((p): p is (typeof POSTS)[number] => Boolean(p));
 import { SITE } from "@/lib/site";
 
 // Static-first policy: every content page in this app is pre-rendered at
@@ -150,7 +154,7 @@ export default function Home() {
           <SectionHead eyebrow="Essays" title="Snow load, explained plainly"
             sub="Practical, accurate walkthroughs for builders, engineers, solar installers and homeowners." />
           <Reveal className="mt-10 grid gap-px border border-ink-200 bg-ink-200 sm:grid-cols-3">
-            {POSTS.slice(0, 3).map((p) => (
+            {FEATURED_POSTS.map((p) => (
               <Link key={p.slug} href={`/blog/${p.slug}`} className="group bg-paper p-6 transition hover:bg-frost-50">
                 <div className="label text-frost-600">{p.readMins} min read</div>
                 <div className="mt-3 font-display text-lg font-semibold leading-snug text-ink-900 group-hover:text-frost-700">{p.title}</div>
