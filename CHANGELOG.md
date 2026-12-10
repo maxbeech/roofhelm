@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 2026-12-10
+
+- Sentry logs quota: the console integration now forwards only `warn` and `error` to Sentry logs. `log` and `info` lines stay in the host logs. The previous setting sent every console line, which used up the shared monthly logs allowance.
+
 ## 2026-12-05 · Report receipts
 
 New report sales require a ThreadCamp sender credential that matches Stripe's mode. The webhook records whether the receipt was sent, held for approval, suppressed or validated in a sandbox. Stripe can retry when delivery configuration is temporarily missing. This release also updates Next.js and Sentry to their patched runtime versions.
