@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11: Internal links and keyword sweep
+
+- Home page title and description now lead with "roof snow load calculator". State pages carry the psf range in the title and link five location guides plus states with a similar ground snow load.
+- Added `lib/post-clusters.ts`: every guide now shows at least four related guides and tool links for its topic, and `/states` and `/calculators` list the guides that explain them.
+- Retitled the ground snow load guide to "What Is Ground Snow Load?". Plan updated with Search Console and Keyword Planner data; proposals in `docs/link-keyword-sweep-2026-12-11.md`.
+
 
 ## 2026-12-10
 

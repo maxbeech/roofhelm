@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { STATE_SNOW, snowBand, REGIONS, regionOf } from "@/lib/ground-snow";
 import { PageHeader } from "@/components/ui";
+import { guidesBySlugs, STATE_GUIDE_SLUGS } from "@/lib/post-clusters";
 
 export const metadata: Metadata = {
   title: "Ground Snow Load by State",
@@ -50,6 +51,17 @@ export default function StatesIndex() {
             </div>
           </div>
         ))}
+
+        <section className="mt-12">
+          <h2 className="font-display text-xl font-semibold text-ink-900">Guides to finding your value</h2>
+          <ul className="mt-4 grid gap-x-8 gap-y-2 text-[15px] leading-6 sm:grid-cols-2">
+            {guidesBySlugs(STATE_GUIDE_SLUGS).map((g) => (
+              <li key={g.slug}>
+                <Link href={`/blog/${g.slug}`} className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-frost-500">{g.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

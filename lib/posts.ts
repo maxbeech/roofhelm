@@ -33,7 +33,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "ground-snow-load-explained",
-    title: "Ground Snow Load Explained (and How to Find Yours)",
+    title: "What Is Ground Snow Load? How to Find Yours (ASCE 7-22)",
     description: "What ground snow load (Pg) means, why it varies so much by location and elevation, and exactly where to look up the value for your site.",
     date: D, readMins: 6, keyword: "ground snow load",
     body: [

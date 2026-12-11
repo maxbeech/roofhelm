@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CTA } from "@/components/ui";
 import { POSTS, getPost } from "@/lib/posts";
+import { relatedGuides, toolsForPost } from "@/lib/post-clusters";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -32,7 +33,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = getPost(slug);
   if (!p) notFound();
-  const related = (p.related ?? []).map((s) => getPost(s)).filter((r): r is NonNullable<typeof r> => !!r);
+  const related = relatedGuides(p, 5);
+  const tools = toolsForPost(p);
 
   return (
     <article className="mx-auto max-w-2xl px-6 py-10">
@@ -77,12 +79,13 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <h2 className="text-sm font-semibold text-ink-700">Related</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {[
+            ...tools.map((t) => ({ name: t.label, href: t.href })),
             { name: "Snow load by roof type", href: "/calculators" },
             { name: "Ground snow load by state", href: "/states" },
             { name: "Snow drift calculator", href: "/drift" },
             { name: "How it works", href: "/methodology" },
             { name: "More guides", href: "/blog" },
-          ].map((l) => (
+          ].filter((l, i, all) => all.findIndex((x) => x.href === l.href) === i).map((l) => (
             <Link key={l.href} href={l.href} className={linkCls}>{l.name}</Link>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Calculator from "@/components/Calculator";
 import HeroDiagram from "@/components/HeroDiagram";
@@ -27,6 +28,14 @@ import { SITE } from "@/lib/site";
 // (e.g. a future CMS): the cache policy is already in place, not bolted on
 // later under time pressure.
 export const revalidate = 604800; // 1 week, seconds
+
+// The head query this page can win is "roof snow load calculator" (and its
+// "snow load calculator" parent), so the title leads with it.
+export const metadata: Metadata = {
+  title: { absolute: "Roof Snow Load Calculator: Free ASCE 7-22, Every Factor Shown" },
+  description: "Free roof snow load calculator using ASCE 7-22: ground snow load, exposure, slope and drift. Plus roof pitch, rafter, insulation, HVAC and cost tools.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ROOF_TYPES } from "@/lib/roof-types";
 import { TOOL_GROUPS } from "@/lib/tools";
 import { PageHeader } from "@/components/ui";
+import { guidesBySlugs } from "@/lib/post-clusters";
 
 export const metadata: Metadata = {
   title: "Roof Calculators: Snow Load, Pitch, Rafters, Insulation, HVAC & Cost",
@@ -51,6 +52,17 @@ export default function CalculatorsIndex() {
             </div>
           </section>
         ))}
+
+        <section className="mt-12">
+          <h2 className="font-display text-xl font-semibold text-ink-900">Guides to the calculations</h2>
+          <ul className="mt-4 grid gap-x-8 gap-y-2 text-[15px] leading-6 sm:grid-cols-2">
+            {guidesBySlugs(["how-to-calculate-roof-snow-load", "snow-load-calculation-worked-examples", "ground-snow-load-vs-roof-snow-load", "snow-drift-loads-on-roofs", "metal-roof-snow-load-guide", "roof-pitch-calculator-rise-to-angle", "decking-joist-spacing-calculator", "when-a-snow-load-calculator-is-not-enough"]).map((g) => (
+              <li key={g.slug}>
+                <Link href={`/blog/${g.slug}`} className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-frost-500">{g.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );
