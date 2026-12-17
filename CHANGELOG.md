@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-17: Rafter calculator guide
+
+- Published the rafter calculator guide (`rafter-calculator-rise-run-and-overhang`) and put it and the roofing squares guide in the roof geometry cluster, so each has its related guides and tool links. This also clears the two cluster checks that were failing on the roofing squares guide.
+
+
 ## 2026-12-11: Internal links and keyword sweep
 
 - Home page title and description now lead with "roof snow load calculator". State pages carry the psf range in the title and link five location guides plus states with a similar ground snow load.

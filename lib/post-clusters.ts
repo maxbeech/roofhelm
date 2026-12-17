@@ -82,7 +82,13 @@ export const POST_CLUSTERS: PostCluster[] = [
   {
     id: "geometry",
     title: "Roof geometry and framing",
-    slugs: ["roof-pitch-calculator-rise-to-angle", "decking-joist-spacing-calculator", "metal-roof-snow-load-guide"],
+    slugs: [
+      "roof-pitch-calculator-rise-to-angle",
+      "decking-joist-spacing-calculator",
+      "metal-roof-snow-load-guide",
+      "roofing-squares-how-many-to-order",
+      "rafter-calculator-rise-run-and-overhang",
+    ],
     tools: [
       { href: "/calculators/roof-pitch-calculator", label: "Roof pitch calculator" },
       { href: "/calculators/rafter-length-calculator", label: "Rafter length calculator" },
