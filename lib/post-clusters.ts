@@ -26,6 +26,7 @@ export const POST_CLUSTERS: PostCluster[] = [
       "snow-load-calculation-worked-examples",
       "when-a-snow-load-calculator-is-not-enough",
       "roof-snow-load-calculation-report",
+      "roof-load-calculator-dead-live-snow",
     ],
     tools: [
       { href: "/", label: "Roof snow load calculator" },
