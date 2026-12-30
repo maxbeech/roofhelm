@@ -49,6 +49,24 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             {sec.p.map((para, j) => (
               <p key={j} className={`mt-3 text-[15.5px] leading-7 text-ink-700 ${i === 0 && j === 0 ? "dropcap" : ""}`}>{para}</p>
             ))}
+            {sec.table && (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm text-ink-700">
+                  <thead>
+                    <tr>{sec.table.headers.map((header) => <th key={header} className="border-b-2 border-ink-900 px-3 py-2 font-semibold text-ink-900">{header}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {sec.table.rows.map((row, rowIndex) => (
+                      <tr key={rowIndex} className="even:bg-ink-50">
+                        {row.map((cell, cellIndex) => cellIndex === 0
+                          ? <th key={cellIndex} scope="row" className="border-b border-ink-200 px-3 py-2 font-medium text-ink-900">{cell}</th>
+                          : <td key={cellIndex} className="border-b border-ink-200 px-3 py-2">{cell}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
         ))}
       </div>
